@@ -14,14 +14,14 @@ console.log("Servidor iniciado...");
 
 // Parámetros
 let running = false;
-let Kp = 1.2, Ki = 0.4, Kd = 0.2;
+let Kp = 1.2, Ki = 0.4;
 let setpoint = 1.0;
 let disturbance = 0;
 
 // Estado
 let y = 0, u = 0;
 let e = setpoint - y;
-let integral = 0, prevError = 0;
+let integral = 0;
 
 // Simulación
 setInterval(() => {
@@ -34,8 +34,7 @@ setInterval(() => {
 
     // PID
     integral += e * dt;
-    const derivative = (e - prevError) / dt;
-    u = Kp * e + Ki * integral + Kd * derivative;
+    u = Kp * e + Ki * integral;
 
     // Aplicar escenario automático
     let autoDist = computeScenarioDisturbance(scenario);
@@ -46,10 +45,8 @@ setInterval(() => {
     // Planta
     y += dt * (-y + u);
 
-    prevError = e;
-
     const payload = {
-        y, u, e, Kp, Ki, Kd, setpoint, disturbance
+        y, u, e, Kp, Ki, setpoint, disturbance
     };
 
     wss.clients.forEach(c => {
@@ -80,7 +77,6 @@ wss.on("connection", ws => {
         if (data.cmd === "update") {
             Kp = data.Kp;
             Ki = data.Ki;
-            Kd = data.Kd;
             setpoint = data.setpoint;
             disturbance = data.disturbance;
         }
@@ -101,15 +97,13 @@ function computeScenarioDisturbance(s) {
     switch (s) {
 
         case "deploy_fail":
-            // Fallo instantáneo fuerte
             return -2;
 
         case "critical_bug":
-            // Falla progresiva que se hace más grave
-            return -(Math.random() * 0.2 + 0.3);
+            // Bug crítico sostenido: aumento permanente de fallos
+            return 0.6;
 
         case "overload":
-            // Carga pesada constante
             return 0.5;
 
         case "perfect":
@@ -119,4 +113,5 @@ function computeScenarioDisturbance(s) {
             return 0;
     }
 }
+
 

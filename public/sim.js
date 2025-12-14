@@ -63,7 +63,6 @@ function updateParams() {
         cmd: "update",
         Kp: parseFloat(kp.value),
         Ki: parseFloat(ki.value),
-        Kd: parseFloat(kd.value),
         setpoint: parseFloat(sp.value),
         disturbance: parseFloat(dist.value)
     }));
